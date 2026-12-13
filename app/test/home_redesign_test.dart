@@ -14,7 +14,6 @@ import 'package:tally/core/theme/tokens.dart';
 import 'package:tally/features/groups/domain/group_models.dart';
 import 'package:tally/features/groups/group_repository.dart';
 import 'package:tally/features/notifications/notification_controller.dart';
-import 'package:tally/features/sync/domain/remote_config.dart';
 import 'package:tally/features/tracking/add_tracker_sheet.dart';
 import 'package:tally/features/tracking/log_sheet.dart';
 import 'package:tally/main.dart';
