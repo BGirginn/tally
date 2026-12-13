@@ -1,0 +1,39 @@
+name: Flutter CI
+
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - "project-production/implementation/openapi.json"
+      - "supabase/migrations/**"
+      - ".github/workflows/flutter-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "project-production/implementation/openapi.json"
+      - "supabase/migrations/**"
+      - ".github/workflows/flutter-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@4d25343f75101f445646f3b0e4471a6a51822905 # v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: dart format --output=none --set-exit-if-changed lib test integration_test
+      - run: flutter analyze
+      - run: flutter test

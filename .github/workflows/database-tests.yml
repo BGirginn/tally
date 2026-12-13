@@ -1,0 +1,33 @@
+name: Database tests
+
+on:
+  pull_request:
+    paths: ["supabase/**", ".github/workflows/database-tests.yml"]
+  push:
+    branches: [main]
+    paths: ["supabase/**", ".github/workflows/database-tests.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.6.0
+      - name: Compare the isolated schema replay
+        run: bash supabase/verify-database.sh
+      - name: Verify migrations and permissions
+        run: |
+          supabase db start
+          supabase test db --local
+          supabase db lint --local \
+            --schema app_data,app_private,tally_api --fail-on error
+          supabase db reset --local
+          supabase test db --local

@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+local.properties
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*.mobileprovision
+supabase/.temp/
+supabase/.branches/

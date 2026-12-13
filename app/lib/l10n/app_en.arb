@@ -1,0 +1,769 @@
+{
+  "@@locale": "en",
+  "trackers": "Trackers",
+  "noTrackers": "No trackers yet.",
+  "addTracker": "Add tracker",
+  "todayTotal": "Today · {amount}",
+  "addEntry": "Add entry",
+  "addEntryFor": "Add entry for {tracker}",
+  "recentEntries": "Recent entries",
+  "currentTotal": "Today's total",
+  "dailyGoal": "Daily goal",
+  "addGoal": "Add goal",
+  "goalProgress": "Daily goal progress",
+  "goalReached": "Goal reached",
+  "editGoal": "Edit goal",
+  "removeGoal": "Remove goal",
+  "history": "Entry history",
+  "noEntries": "No entries yet.",
+  "entryActions": "Entry options",
+  "edit": "Edit",
+  "delete": "Delete",
+  "defaultUnit": "count",
+  "create": "Create",
+  "trackerName": "Tracker name",
+  "missingName": "Enter a tracker name.",
+  "unit": "Unit",
+  "missingUnit": "Enter a unit.",
+  "amount": "Value",
+  "editEntry": "Edit entry",
+  "confirmDelete": "Delete this entry?",
+  "deleteEntry": "Delete entry",
+  "deleteEffect": "This entry will be removed from the daily total.",
+  "dailyMinimum": "Daily minimum",
+  "save": "Save",
+  "saving": "Saving…",
+  "invalidAmount": "Enter a positive value with up to two decimal places.",
+  "removeGoalFailed": "Could not remove the goal. Try again.",
+  "entryMissing": "This entry was deleted in another session.",
+  "localOpenFailed": "Could not open local data.",
+  "retry": "Try again",
+  "saveFailed": "Could not save locally. Try again.",
+  "cancel": "Cancel",
+  "account": "Account",
+  "signOut": "Sign out",
+  "continueWithApple": "Continue with Apple",
+  "continueWithGoogle": "Continue with Google",
+  "email": "Email address",
+  "sendSignInCode": "Send sign-in code",
+  "emailCodeHint": "Enter the code from your email.",
+  "emailCode": "Email code",
+  "verifySignInCode": "Verify code",
+  "resendSignInCode": "Send another code",
+  "waitToResendCode": "Wait a minute before requesting another code.",
+  "changeSignInEmail": "Change email",
+  "openLocalData": "Open local records",
+  "accountActionFailed": "Could not complete the account action. Check the details and try again.",
+  "decimalSeparator": ".",
+  "chooseTemplate": "Choose a template",
+  "startWithTemplate": "Start with a template",
+  "metricsSection": "Metrics",
+  "addMetric": "Add metric",
+  "removeMetric": "Remove metric",
+  "metricLabel": "Metric label",
+  "missingMetricLabel": "Enter a metric label.",
+  "metricType": "Metric type",
+  "requiredMetric": "Required",
+  "categoryOptionsLabel": "Options (comma-separated)",
+  "missingCategoryOptions": "Enter at least one option.",
+  "sensitiveTracker": "Sensitive / personal only",
+  "sensitiveBadge": "Private",
+  "quickIncrement": "+1",
+  "quickIncrementFor": "Add +1 for {tracker}",
+  "entryDateTime": "Entry time",
+  "entryNote": "Note",
+  "addNote": "Add note",
+  "sourceReadonly": "Source: {source}",
+  "sourceManual": "Manual",
+  "sourceTimer": "Timer",
+  "sourceImportCsv": "CSV import",
+  "sourceDevice": "Device",
+  "sourceExternal": "External",
+  "archiveTracker": "Archive tracker",
+  "unarchiveTracker": "Unarchive tracker",
+  "archivedTrackers": "Archived ({count})",
+  "invalidTypedValue": "Enter a valid value.",
+  "missingRequiredValue": "This metric is required.",
+  "selectOption": "Choose an option",
+  "selectDateTime": "Choose date and time",
+  "clearSelection": "Clear",
+  "booleanYes": "Yes",
+  "booleanNo": "No",
+  "kindNumber": "Number",
+  "kindCounter": "Counter",
+  "kindDuration": "Duration (s)",
+  "kindDistance": "Distance (m)",
+  "kindMass": "Mass (g)",
+  "kindEnergy": "Energy (kcal)",
+  "kindBoolean": "Yes / No",
+  "kindCategory": "Category",
+  "kindText": "Text",
+  "kindDatetime": "Date / Time",
+  "latestEntry": "Latest entry",
+  "timerTitle": "Timer",
+  "timerStart": "Start",
+  "timerPause": "Pause",
+  "timerResume": "Resume",
+  "timerFinish": "Finish",
+  "timerDiscard": "Discard",
+  "timerRunning": "Running",
+  "timerPaused": "Paused",
+  "timerClockDriftWarning": "Clock change detected. Confirm or adjust the duration.",
+  "timerReviewDuration": "Adjust timer duration",
+  "timerDurationSeconds": "Duration (seconds)",
+  "groups": "Groups",
+  "noGroups": "No groups yet.",
+  "groupsSubtitle": "Create a group for shared hobbies and goals, or join with an invite code.",
+  "createGroup": "Create group",
+  "joinWithCode": "Join with code",
+  "trySampleHobbyGroup": "Try sample hobby group",
+  "groupName": "Group name",
+  "groupDescription": "Description (optional)",
+  "missingGroupName": "Enter a group name.",
+  "copyInviteLink": "Create and copy invite link",
+  "inviteFailed": "Could not copy invite link.",
+  "inviteCode": "Invite code",
+  "invalidInviteCode": "No matching invite code found.",
+  "groupSummary": "{members} members · {trackers} shared trackers",
+  "roleOwner": "Owner",
+  "roleAdmin": "Admin",
+  "roleMember": "Member",
+  "sharedTrackersTab": "Shared Trackers",
+  "groupFeedTab": "Feed",
+  "leaderboardTab": "Leaderboard",
+  "membersTab": "Members",
+  "addGroupTracker": "Add shared tracker",
+  "pooledTotal": "Group total: {amount}",
+  "pooledGoal": "Group goal: {current} / {target}",
+  "pooledGoalOptional": "Group goal (optional)",
+  "joinTracker": "Join",
+  "joinedTracker": "Joined",
+  "addContribution": "Add contribution",
+  "competitionSwitch": "Enable leaderboard",
+  "competitionDisabled": "Leaderboard is disabled for this tracker. Group admins can enable it.",
+  "leaderboardOptIn": "Show me on leaderboard",
+  "criterionTotal": "Total",
+  "criterionFrequency": "Frequency",
+  "criterionConsistency": "Consistency",
+  "activeDaysCount": "{days, plural, =1{1 day} other{{days} days}}",
+  "noFeedEvents": "No shared activity yet.",
+  "revokeShare": "Unshare",
+  "shareToGroups": "Share to groups",
+  "leaveGroup": "Leave group",
+  "ownerCannotLeave": "Owner must transfer ownership before leaving.",
+  "inviteCodeLabel": "Invite: {code}",
+  "navPersonal": "Feed",
+  "readyGroupTemplates": "Ready group templates",
+  "showMemberBreakdown": "Show member breakdown",
+  "groupGoalCompletedBanner": "Group goal completed: {tracker}",
+  "gentleNudge": "Gentle nudge",
+  "nudgedToday": "Nudged today",
+  "muteNudges": "Mute nudges",
+  "nudgeSent": "Sent a gentle nudge to {member}.",
+  "focusModeStopwatch": "Stopwatch",
+  "focusModePomodoro25": "Pomodoro 25m",
+  "focusModePomodoro50": "Focus 50m",
+  "topicTagLabel": "Topic tag (optional)",
+  "recoveredSessionBanner": "Unfinished session recovered",
+  "insightsTitle": "Insights & Streak",
+  "currentStreakLabel": "Current streak: {days, plural, =1{1 day} other{{days} days}}",
+  "longestStreakLabel": "Longest streak: {days, plural, =1{1 day} other{{days} days}}",
+  "personalRecordLabel": "Personal record: {value}",
+  "productiveDayLabel": "Most productive: {day} (avg {avg})",
+  "last28DaysLabel": "Last 28 days",
+  "weekdayMon": "Monday",
+  "weekdayTue": "Tuesday",
+  "weekdayWed": "Wednesday",
+  "weekdayThu": "Thursday",
+  "weekdayFri": "Friday",
+  "weekdaySat": "Saturday",
+  "weekdaySun": "Sunday",
+  "milestoneBadgeDays": "{days}-day badge",
+  "challengesTab": "Challenges",
+  "createChallenge": "Create challenge",
+  "challengeTitleLabel": "Challenge title",
+  "challengeTargetLabel": "Target total",
+  "challengeTimerOnly": "Timer entries only",
+  "challengeShowRanking": "Show ranking (off = Finishers list)",
+  "challengeFinishersMode": "Finishers list",
+  "challengeCompletedBadge": "Completed",
+  "challengeUnderReview": "Under review",
+  "joinChallenge": "Join",
+  "leaveChallenge": "Leave",
+  "noChallenges": "No challenges yet.",
+  "sendQuickCheer": "Send cheer",
+  "cheerGreatGoing": "Great going!",
+  "cheerStudyTogether": "Study together?",
+  "cheerKeepItUp": "Keep it up!",
+  "memberActions": "Member actions",
+  "blockMember": "Block",
+  "unblockMember": "Unblock",
+  "blockedBadge": "Blocked",
+  "reportMember": "Report",
+  "reportSubmitted": "Report recorded. Your identity is not shared.",
+  "reportReasonSpam": "Spam",
+  "reportReasonSuspicious": "Suspicious entry",
+  "reportReasonHarassment": "Harassment",
+  "insightsTab": "Stats",
+  "settingsDataTab": "Profile",
+  "themeModeLabel": "Theme appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "exportDataTitle": "Personal Data Export",
+  "exportDataSubtitle": "Your data is always portable without any paywall.",
+  "exportJson": "Export JSON",
+  "exportCsv": "Export CSV",
+  "copiedToClipboard": "Copied to clipboard",
+  "copyLabel": "Copy",
+  "syncStatusTitle": "Sync Status",
+  "syncNow": "Sync now",
+  "syncIdle": "Up to date",
+  "syncSyncing": "Syncing...",
+  "syncOfflineLocal": "Local-only mode",
+  "syncConflictsCount": "{count} conflicts pending",
+  "resolveConflicts": "Resolve conflicts",
+  "keepLocal": "Keep local",
+  "acceptServer": "Accept server",
+  "deleteAccountTitle": "Delete Account & Data",
+  "deleteAccountOwnerBlocked": "Transfer group ownership before deleting your account while other members remain.",
+  "deleteAccountConfirm": "Delete data",
+  "deleteAccountConfirmMessage": "All local trackers and entries will be erased. Continue?",
+  "unitSystemLabel": "Unit System",
+  "unitMetric": "Metric (km / kg)",
+  "unitImperial": "Imperial (mi / lb)",
+  "shareCardButton": "Share achievement card",
+  "shareCardTitle": "Shareable Card Preview",
+  "shareCardIncludeStreak": "Show current streak",
+  "shareCardIncludeActiveDays": "Show active days in last 28 days",
+  "shareCardIncludeRecord": "Show personal record",
+  "shareCardIrreversibleWarning": "Once shared, the app cannot delete this image.",
+  "shareCardCopyAction": "Copy card summary",
+  "seasonSummaryTitle": "Season Summary (28 Days)",
+  "seasonSummaryBody": "{entries} entries · {members} active members",
+  "seasonMostConsistent": "Most consistent: {member}",
+  "seasonRecordDay": "Record day: {day} ({count} entries)",
+  "shareGroupTemplate": "Share group template",
+  "templateCodeCopied": "Template code copied to clipboard",
+  "importGroupTemplate": "Import template",
+  "templateCodeLabel": "Template code",
+  "invalidTemplateCode": "Invalid template code",
+  "paceProjectionLabel": "At this pace: {projected} ({percent}% of monthly goal)",
+  "promoteToAdmin": "Make admin",
+  "demoteToMember": "Make member",
+  "transferOwnership": "Transfer ownership",
+  "ownershipTransferred": "Group ownership transferred to {member}.",
+  "invitePreviewLabel": "Group preview: {group} ({members} members)",
+  "notificationsTitle": "Notification Preferences",
+  "notifWeeklyDigest": "Weekly group digest",
+  "notifGentleNudges": "Gentle nudges",
+  "notifChallengeUpdates": "Challenge updates",
+  "legacyClaimTitle": "Claim Local Records",
+  "legacyClaimBody": "{trackers} trackers and {entries} entries will be attached to your account with zero automatic group sharing.",
+  "legacyClaimConfirm": "Claim records",
+  "legacyClaimLater": "Later",
+  "advancedGoalTitle": "Period Goal & Rest-Day Joker",
+  "configureAdvancedGoal": "Configure period goal",
+  "clearAdvancedGoal": "Clear period goal",
+  "goalPeriodDay": "Daily",
+  "goalPeriodWeek": "Weekly",
+  "goalPeriodMonth": "Monthly",
+  "goalCompGte": "At least (≥)",
+  "goalCompLte": "At most (≤)",
+  "goalCompBetween": "Range (a–b)",
+  "goalCompEq": "Exact (=)",
+  "goalTargetLabel": "Target value",
+  "goalUpperTargetLabel": "Upper target",
+  "goalFrequencyDaysLabel": "Days per week target (1–7, optional)",
+  "goalStatusNoData": "No data",
+  "goalStatusInProgress": "In progress",
+  "goalStatusCompleted": "Completed",
+  "goalStatusFailed": "Failed / exceeded",
+  "goalFrequencyProgress": "{active}/{target} days",
+  "restDayTitle": "Rest-Day Joker",
+  "markTodayRestDay": "Mark today as rest day",
+  "unmarkTodayRestDay": "Rest day active today",
+  "restDaysRemaining": "Rest days left this month: {remaining}/2",
+  "restDayLimitReached": "Maximum 2 rest days per month reached.",
+  "scheduleAndChecklistTitle": "Schedule, Reminder & Checklist",
+  "scheduleOff": "Off",
+  "scheduleDaily": "Daily",
+  "scheduleWeekdays": "Weekdays",
+  "scheduleWeekly": "Weekly",
+  "nextDueLabel": "Next due: {date}",
+  "reminderUnavailable": "Device notifications unavailable. Your reminder is visible in the app.",
+  "remoteEntry": "Shared an entry",
+  "remoteGoal": "Group goal reached",
+  "remoteStreak": "Streak milestone",
+  "remoteSeason": "Season summary",
+  "localReminderToggle": "Local reminder",
+  "reminderTimeLabel": "Reminder: {time}",
+  "checklistTitle": "Checklist",
+  "addChecklistItemHint": "Add step...",
+  "addChecklistItemAction": "Add step",
+  "checklistProgressLabel": "{done}/{total} completed",
+  "importCsvAction": "Import CSV",
+  "importCsvTitle": "CSV Import (With Preview)",
+  "importCsvHint": "tracker_name,recorded_at_utc,value,unit,note",
+  "importCsvPreviewAction": "Preview",
+  "importCsvConfirmAction": "Confirm import",
+  "importCsvSummary": "{valid} valid rows · {skipped} skipped · 0 auto-shares",
+  "importCsvCompleted": "Imported {count} entries",
+  "legacyClaimCardTitle": "Attach Local Records to Account",
+  "legacyClaimAction": "Review local claim",
+  "legacyClaimDone": "Local records stayed private with zero auto-sharing.",
+  "onboardingTitle1": "Track your hobbies and goals",
+  "onboardingBody1": "Record counters, focus timers, distance, and multi-metric logs daily or across custom periods—even offline.",
+  "onboardingTitle2": "Optional goals without pressure",
+  "onboardingBody2": "Use weekly day goals, Pomodoro focus mode, and monthly rest-day jokers to keep going cleanly.",
+  "onboardingTitle3": "Private shared hobby groups",
+  "onboardingBody3": "Only entries you explicitly select leave your device. Sensitive trackers and notes always remain private.",
+  "onboardingPageIndicator": "Page {current} / {total}",
+  "onboardingNext": "Next",
+  "onboardingSkip": "Skip",
+  "onboardingStart": "Get started",
+  "replayOnboarding": "Open welcome tour",
+  "notificationsInboxTitle": "Notifications",
+  "notificationsInboxEmpty": "No notifications yet.",
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsUnreadBadge": "{count} unread",
+  "notifUnreadLabel": "Unread",
+  "notifCategoryAll": "All",
+  "notifCategoryGroup": "Group",
+  "notifCategoryChallenge": "Challenge",
+  "notifCategorySystem": "System",
+  "languageLabel": "Language",
+  "languageSystem": "System",
+  "languageTr": "Türkçe",
+  "languageEn": "English",
+  "weekStartLabel": "Week Starts On",
+  "weekStartMonday": "Monday",
+  "weekStartSunday": "Sunday",
+  "blockedUsersTitle": "Blocked Members",
+  "noBlockedUsers": "No blocked members.",
+  "reorderTrackersTitle": "Reorder Trackers",
+  "reorderTrackersTooltip": "Reorder trackers",
+  "moveUpTooltip": "Move up",
+  "moveDownTooltip": "Move down",
+  "derivedSummaryTitle": "Derived Summary",
+  "leaderboardTimerOnly": "Verified timer only",
+  "weeklyHighlightsTitle": "Weekly Highlights",
+  "weeklyHighlightsTie": "{winners} (Tied · {total})",
+  "weeklyHighlightsWinner": "{winner} · {total}",
+  "groupEventsTitle": "Group Events",
+  "createEventAction": "Create event",
+  "eventTitleLabel": "Event title",
+  "eventDescriptionLabel": "Description (optional)",
+  "noGroupEvents": "No events scheduled yet.",
+  "eventRsvpGoing": "Going",
+  "eventRsvpJoin": "RSVP",
+  "eventAttendeesCount": "{count} attending",
+  "eventCancelledBadge": "Cancelled",
+  "cancelEventAction": "Cancel event",
+  "leaveGroupConfirmTitle": "Leave group",
+  "leaveGroupRemoveContributions": "Remove my contributions from group (recommended)",
+  "leaveGroupKeepAnonymous": "Keep my contributions in anonymous total",
+  "pendingSyncBanner": "Saved on this device. Waiting to sync.",
+  "maintenanceBanner": "Server is under maintenance. Local logging remains active.",
+  "updateRequiredBanner": "Update the app to resume cloud synchronization.",
+  "savePngAction": "Save as PNG",
+  "pngSavedMessage": "Card PNG saved to: {path}",
+  "exportSavedMessage": "Export file saved to: {path}",
+  "saveFileAction": "Save file",
+  "chartPeriod7d": "7d",
+  "chartPeriod30d": "30d",
+  "chartPeriod90d": "90d",
+  "viewModeChart": "Chart",
+  "viewModeTable": "Data table",
+  "monthCalendarTitle": "Month Calendar",
+  "noDataLabel": "No data",
+  "entryDetailTitle": "Entry Details",
+  "entryValuesHeading": "Measurements",
+  "entrySourceHeading": "Source",
+  "quickEntryTitle": "Quick Log",
+  "quickEntrySelectTracker": "Select tracker",
+  "quickEntrySave": "Save",
+  "quickEntrySaved": "Quick entry saved",
+  "profileConsentTitle": "Profile, Consent & Support",
+  "profileConsentSubtitle": "Display name, timezone, KVKK/GDPR consents and support",
+  "profileDisplayNameLabel": "Display name",
+  "profileTimezoneLabel": "Timezone (IANA)",
+  "consentKvkkCore": "Core service & privacy notice acknowledgement",
+  "consentAnalytics": "Privacy-preserving product analytics (optional)",
+  "consentGroupProjection": "Permitted summary projection in chosen groups",
+  "consentExternalShare": "External share card generation consent",
+  "saveProfileAndConsent": "Save profile & consents",
+  "profileConsentSaved": "Profile and consents saved",
+  "supportSectionTitle": "In-App Support / Report Issue",
+  "supportMessageHint": "Briefly describe the issue (do not include sensitive logs)",
+  "supportSendAction": "Send report",
+  "supportSentMessage": "Support request recorded without personal measurement payloads.",
+  "discardDraftTitle": "Discard draft?",
+  "discardDraftMessage": "Discard your unsaved entry changes?",
+  "discardDraftAction": "Discard",
+  "stayInEditorAction": "Keep editing",
+  "quickEntryTooltip": "New log",
+  "addTrackerSheetTitle": "What do you want to count?",
+  "customTemplateLabel": "Custom",
+  "changeTemplateAction": "Change",
+  "trackerNamePlaceholder": "e.g. Morning run",
+  "onlyVisibleToMe": "Only visible to me",
+  "customizeMetricsLabel": "Customize metrics",
+  "logAction": "Log",
+  "addOptionalNote": "Add note",
+  "editedTag": "Edited",
+  "noGroupContributions": "This entry has not been shared with any group yet.",
+  "revokeShareAction": "Revoke share",
+  "homeSummaryCounts": "{trackers, plural, =1{1 tracker} other{{trackers} trackers}} · {entries} today",
+  "@homeSummaryCounts": {
+    "placeholders": {
+      "trackers": {"type": "int"},
+      "entries": {"type": "int"}
+    }
+  },
+  "membersCountLabel": "{count} members",
+  "@membersCountLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "@todayTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@addEntryFor": {
+    "placeholders": {
+      "tracker": {
+        "type": "String"
+      }
+    }
+  },
+  "@quickIncrementFor": {
+    "placeholders": {
+      "tracker": {
+        "type": "String"
+      }
+    }
+  },
+  "@sourceReadonly": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "@archivedTrackers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@groupSummary": {
+    "placeholders": {
+      "members": {
+        "type": "int"
+      },
+      "trackers": {
+        "type": "int"
+      }
+    }
+  },
+  "@pooledTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@pooledGoal": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "@activeDaysCount": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@inviteCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "@groupGoalCompletedBanner": {
+    "placeholders": {
+      "tracker": {
+        "type": "String"
+      }
+    }
+  },
+  "@nudgeSent": {
+    "placeholders": {
+      "member": {
+        "type": "String"
+      }
+    }
+  },
+  "@currentStreakLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@longestStreakLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@personalRecordLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "@productiveDayLabel": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "@milestoneBadgeDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@syncConflictsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@seasonSummaryBody": {
+    "placeholders": {
+      "entries": {
+        "type": "int"
+      },
+      "members": {
+        "type": "int"
+      }
+    }
+  },
+  "@seasonMostConsistent": {
+    "placeholders": {
+      "member": {
+        "type": "String"
+      }
+    }
+  },
+  "@seasonRecordDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@paceProjectionLabel": {
+    "placeholders": {
+      "projected": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@ownershipTransferred": {
+    "placeholders": {
+      "member": {
+        "type": "String"
+      }
+    }
+  },
+  "@invitePreviewLabel": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "members": {
+        "type": "int"
+      }
+    }
+  },
+  "@legacyClaimBody": {
+    "placeholders": {
+      "trackers": {
+        "type": "int"
+      },
+      "entries": {
+        "type": "int"
+      }
+    }
+  },
+  "@goalFrequencyProgress": {
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "@restDaysRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "@nextDueLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@reminderTimeLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@checklistProgressLabel": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@importCsvSummary": {
+    "placeholders": {
+      "valid": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "@importCsvCompleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@onboardingPageIndicator": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@notificationsUnreadBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@weeklyHighlightsTie": {
+    "placeholders": {
+      "winners": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@weeklyHighlightsWinner": {
+    "placeholders": {
+      "winner": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "@eventAttendeesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@pngSavedMessage": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportSavedMessage": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyHeroTitle": "Start your first count",
+  "emptyHeroSubtitle": "Pick a template, log in seconds.",
+  "heatmapNoDataLegend": "–: no data",
+  "heatmapZeroLegend": "0: zero logged",
+  "quickLogPrompt": "What did you count today?",
+  "inviteFriendsCta": "Invite friends",
+  "privateBadge": "Private",
+  "proBadge": "Pro",
+  "profileSettingsTitle": "Settings & Data",
+  "crewSectionLabel": "Crew",
+  "seeAllAction": "See all",
+  "rawEntriesStayPrivate": "Raw entries stay private",
+  "youLabel": "You",
+  "logItAction": "Log it",
+  "todayStripTitle": "Today",
+  "cheerBackAction": "Cheer back",
+  "personalFeedGroup": "Personal",
+  "loggedActivity": "{actor} logged {activity}",
+  "@loggedActivity": {
+    "placeholders": {
+      "actor": {"type": "String"},
+      "activity": {"type": "String"}
+    }
+  }
+}

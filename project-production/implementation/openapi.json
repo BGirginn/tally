@@ -1,0 +1,6060 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tally v1 API",
+    "version": "0.1.0",
+    "description": "Üretim uygulaması için önerilen HTTP sözleşmesi. Supabase Auth token edinimi upstream SDK ile yürür. SQL yetki ve tutarlılık testleriyle birlikte uygulanır."
+  },
+  "servers": [
+    {
+      "url": "https://api.tally.example",
+      "description": "Dokümantasyon örnek alan adı"
+    }
+  ],
+  "security": [
+    {
+      "userBearer": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "config"
+    },
+    {
+      "name": "me"
+    },
+    {
+      "name": "sync"
+    },
+    {
+      "name": "groups"
+    },
+    {
+      "name": "trackers"
+    },
+    {
+      "name": "goals"
+    },
+    {
+      "name": "blocks"
+    },
+    {
+      "name": "reports"
+    },
+    {
+      "name": "devices"
+    },
+    {
+      "name": "account"
+    }
+  ],
+  "paths": {
+    "/v1/config": {
+      "get": {
+        "operationId": "getConfig",
+        "tags": [
+          "config"
+        ],
+        "summary": "Minimum build, özellik anahtarları ve limitler",
+        "responses": {
+          "200": {
+            "description": "Minimum build, özellik anahtarları ve limitler",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                },
+                "examples": {
+                  "bootstrap": {
+                    "value": {
+                      "api_version": "v1",
+                      "protocol_version": 1,
+                      "min_supported_build": 1,
+                      "sync_enabled": true,
+                      "group_enabled": true,
+                      "max_batch_size": 50,
+                      "max_pull_size": 200,
+                      "server_time": "2026-12-10T09:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "getMe",
+        "tags": [
+          "me"
+        ],
+        "summary": "Geçerli oturumun Tally profili",
+        "responses": {
+          "200": {
+            "description": "Geçerli oturumun Tally profili",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchMe",
+        "tags": [
+          "me"
+        ],
+        "summary": "Kişisel profil ve takvim ayarları",
+        "responses": {
+          "200": {
+            "description": "Kişisel profil ve takvim ayarları",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileWrite"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sync/push": {
+      "post": {
+        "operationId": "syncPush",
+        "tags": [
+          "sync"
+        ],
+        "summary": "Sıralı mutasyonlara item bazlı sonuç ver",
+        "responses": {
+          "200": {
+            "description": "Sıralı mutasyonlara item bazlı sonuç ver",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncPushResult"
+                },
+                "examples": {
+                  "applied": {
+                    "value": {
+                      "results": [
+                        {
+                          "status": "applied",
+                          "mutation_id": "018f85ac-8f00-7000-8000-000000000004",
+                          "entity_id": "018f85ac-8f00-7000-8000-000000000001",
+                          "revision": "1"
+                        }
+                      ],
+                      "server_time": "2026-12-10T09:00:00Z"
+                    }
+                  },
+                  "conflict": {
+                    "value": {
+                      "results": [
+                        {
+                          "status": "conflict",
+                          "mutation_id": "018f85ac-8f00-7000-8000-000000000004",
+                          "entity_id": "018f85ac-8f00-7000-8000-000000000001",
+                          "current_revision": "9",
+                          "code": "version_conflict"
+                        }
+                      ],
+                      "server_time": "2026-12-10T09:00:00Z"
+                    }
+                  },
+                  "rejected_share": {
+                    "value": {
+                      "results": [
+                        {
+                          "status": "rejected",
+                          "mutation_id": "018f85ac-8f00-7000-8000-000000000004",
+                          "entity_id": "018f85ac-8f00-7000-8000-000000000001",
+                          "code": "sharing_forbidden"
+                        }
+                      ],
+                      "server_time": "2026-12-10T09:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "426": {
+            "$ref": "#/components/responses/E426"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncPush"
+              },
+              "examples": {
+                "create_entry": {
+                  "value": {
+                    "device_id": "018f85ac-8f00-7000-8000-000000000003",
+                    "mutations": [
+                      {
+                        "mutation_id": "018f85ac-8f00-7000-8000-000000000004",
+                        "entity_type": "entry",
+                        "operation": "upsert",
+                        "base_revision": "0",
+                        "depends_on": [],
+                        "record": {
+                          "id": "018f85ac-8f00-7000-8000-000000000001",
+                          "tracker_id": "018f85ac-8f00-7000-8000-000000000002",
+                          "occurred_at": "2026-12-10T09:00:00Z",
+                          "timezone": "Europe/Istanbul",
+                          "utc_offset_minutes": 180,
+                          "local_date": "2026-12-10",
+                          "values": [
+                            {
+                              "metric_id": "018f85ac-8f00-7000-8000-000000000003",
+                              "type": "duration",
+                              "value": "1800"
+                            }
+                          ],
+                          "capture_mode": "manual"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sync/pull": {
+      "get": {
+        "operationId": "syncPull",
+        "tags": [
+          "sync"
+        ],
+        "summary": "Özel kişisel hareketleri cursor ile al",
+        "responses": {
+          "200": {
+            "description": "Özel kişisel hareketleri cursor ile al",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/PrivateNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncPullResult"
+                },
+                "examples": {
+                  "upsert_delete": {
+                    "value": {
+                      "changes": [
+                        {
+                          "kind": "upsert",
+                          "seq": "42",
+                          "value": {
+                            "entity_type": "entry",
+                            "revision": "1",
+                            "record": {
+                              "id": "018f85ac-8f00-7000-8000-000000000001",
+                              "tracker_id": "018f85ac-8f00-7000-8000-000000000002",
+                              "occurred_at": "2026-12-10T09:00:00Z",
+                              "timezone": "Europe/Istanbul",
+                              "utc_offset_minutes": 180,
+                              "local_date": "2026-12-10",
+                              "values": [
+                                {
+                                  "metric_id": "018f85ac-8f00-7000-8000-000000000003",
+                                  "type": "duration",
+                                  "value": "1800"
+                                }
+                              ],
+                              "capture_mode": "manual"
+                            },
+                            "source": "manual",
+                            "trust": "T1_manual",
+                            "edited": false
+                          }
+                        },
+                        {
+                          "kind": "delete",
+                          "seq": "43",
+                          "entity_type": "entry",
+                          "entity_id": "018f85ac-8f00-7000-8000-000000000001",
+                          "revision": "2"
+                        }
+                      ],
+                      "next_cursor": "opaque-43",
+                      "has_more": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "410": {
+            "$ref": "#/components/responses/E410"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "426": {
+            "$ref": "#/components/responses/E426"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SyncDevice"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            }
+          }
+        ]
+      }
+    },
+    "/v1/sync/snapshots": {
+      "post": {
+        "operationId": "beginSnapshot",
+        "tags": [
+          "sync"
+        ],
+        "summary": "Tutarlı kişisel başlangıç snapshot aç",
+        "responses": {
+          "201": {
+            "description": "Tutarlı kişisel başlangıç snapshot aç",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/PrivateNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotStart"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "426": {
+            "$ref": "#/components/responses/E426"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SyncDevice"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/sync/snapshots/{snapshot_id}": {
+      "get": {
+        "operationId": "getSnapshotPage",
+        "tags": [
+          "sync"
+        ],
+        "summary": "Snapshot sayfası veya son sayfa tail cursor",
+        "responses": {
+          "200": {
+            "description": "Snapshot sayfası veya son sayfa tail cursor",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/PrivateNoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotPage"
+                },
+                "examples": {
+                  "final_page": {
+                    "value": {
+                      "items": [
+                        {
+                          "entity_type": "entry",
+                          "revision": "1",
+                          "record": {
+                            "id": "018f85ac-8f00-7000-8000-000000000001",
+                            "tracker_id": "018f85ac-8f00-7000-8000-000000000002",
+                            "occurred_at": "2026-12-10T09:00:00Z",
+                            "timezone": "Europe/Istanbul",
+                            "utc_offset_minutes": 180,
+                            "local_date": "2026-12-10",
+                            "values": [
+                              {
+                                "metric_id": "018f85ac-8f00-7000-8000-000000000003",
+                                "type": "duration",
+                                "value": "1800"
+                              }
+                            ],
+                            "capture_mode": "manual"
+                          },
+                          "source": "manual",
+                          "trust": "T1_manual",
+                          "edited": false
+                        }
+                      ],
+                      "has_more": false,
+                      "tail_cursor": "opaque-42"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "410": {
+            "$ref": "#/components/responses/E410"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "426": {
+            "$ref": "#/components/responses/E426"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SyncDevice"
+          },
+          {
+            "name": "snapshot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "page_token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            }
+          }
+        ]
+      }
+    },
+    "/v1/groups": {
+      "get": {
+        "operationId": "listGroups",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Aktif grup üyeliklerini listele",
+        "responses": {
+          "200": {
+            "description": "Aktif grup üyeliklerini listele",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page_token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Cursor"
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createGroup",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Özel grup ve owner üyeliğini atomik oluştur",
+        "responses": {
+          "201": {
+            "description": "Özel grup ve owner üyeliğini atomik oluştur",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Group"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group_id}": {
+      "get": {
+        "operationId": "getGroup",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Güncel grup rolü ve erişim süresi",
+        "responses": {
+          "200": {
+            "description": "Güncel grup rolü ve erişim süresi",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Group"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "patchGroup",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Yetkili grup ayarlarını değiştir",
+        "responses": {
+          "200": {
+            "description": "Yetkili grup ayarlarını değiştir",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Group"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupPatch"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group_id}/invites": {
+      "post": {
+        "operationId": "createInvite",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Kısıtlı ömür ve kullanım sayılı davet oluştur",
+        "responses": {
+          "201": {
+            "description": "Kısıtlı ömür ve kullanım sayılı davet oluştur",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invite"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group_id}/invites/{invite_id}": {
+      "delete": {
+        "operationId": "revokeInvite",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Davet iptal et",
+        "responses": {
+          "200": {
+            "description": "Davet iptal et",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "invite_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/groups/join": {
+      "post": {
+        "operationId": "joinGroup",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Hash, TTL, kullanım sayısı ve block kontrolüyle katıl",
+        "responses": {
+          "200": {
+            "description": "Hash, TTL, kullanım sayısı ve block kontrolüyle katıl",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Group"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinGroup"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group_id}/leave": {
+      "post": {
+        "operationId": "leaveGroup",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Gruptan ayrıl ve katkı kaldırma seçimini uygula",
+        "responses": {
+          "200": {
+            "description": "Gruptan ayrıl ve katkı kaldırma seçimini uygula",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeaveGroup"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group_id}/members/{member_id}": {
+      "patch": {
+        "operationId": "changeMemberRole",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Yetkili üye rolünü değiştir",
+        "responses": {
+          "200": {
+            "description": "Yetkili üye rolünü değiştir",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "member_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleChange"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removeMember",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Yetkili grup üyeliğini kapat",
+        "responses": {
+          "200": {
+            "description": "Yetkili grup üyeliğini kapat",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "member_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/groups/{group_id}/transfer-owner": {
+      "post": {
+        "operationId": "transferOwner",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Owner rolünü atomik devret",
+        "responses": {
+          "200": {
+            "description": "Owner rolünü atomik devret",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferOwner"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group_id}/trackers": {
+      "get": {
+        "operationId": "listGroupTrackers",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Üyeye görünür grup takiplerini al",
+        "responses": {
+          "200": {
+            "description": "Üyeye görünür grup takiplerini al",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupTrackerList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "page_token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Cursor"
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createGroupTracker",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Yetkili grup tracker ve metric oluştur",
+        "responses": {
+          "201": {
+            "description": "Yetkili grup tracker ve metric oluştur",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupTracker"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupTrackerCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group_id}/trackers/{tracker_id}": {
+      "patch": {
+        "operationId": "patchGroupTracker",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Arşiv, görünüm ve rekabet ayarlarını değiştir",
+        "responses": {
+          "200": {
+            "description": "Arşiv, görünüm ve rekabet ayarlarını değiştir",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupTracker"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "tracker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupTrackerPatch"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group_id}/trackers/{tracker_id}/participation": {
+      "put": {
+        "operationId": "setParticipation",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Kendi katılım, paylaşım ve sıralama tercihini ayarla",
+        "responses": {
+          "200": {
+            "description": "Kendi katılım, paylaşım ve sıralama tercihini ayarla",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Participation"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "tracker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Participation"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group_id}/goals/{goal_id}": {
+      "put": {
+        "operationId": "upsertGroupGoal",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Yetkili ortak hedef tanımını yaz",
+        "responses": {
+          "200": {
+            "description": "Yetkili ortak hedef tanımını yaz",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupGoalReceipt"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupGoalWrite"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group_id}/goals/{goal_id}/progress": {
+      "get": {
+        "operationId": "getGroupGoalProgress",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Cohort izinleriyle ortak hedef ilerlemesi",
+        "responses": {
+          "200": {
+            "description": "Cohort izinleriyle ortak hedef ilerlemesi",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupGoalProgress"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Instant"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/groups/{group_id}/summary": {
+      "get": {
+        "operationId": "getGroupSummary",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Cohort ve hassasiyet kurallarıyla grup özeti",
+        "responses": {
+          "200": {
+            "description": "Cohort ve hassasiyet kurallarıyla grup özeti",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ]
+            }
+          },
+          {
+            "name": "anchor_date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Date"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/groups/{group_id}/trackers/{tracker_id}/leaderboard": {
+      "get": {
+        "operationId": "getLeaderboard",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Görünür cohort ile sıralama",
+        "responses": {
+          "200": {
+            "description": "Görünür cohort ile sıralama",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Leaderboard"
+                },
+                "examples": {
+                  "disabled": {
+                    "value": {
+                      "group_id": "018f85ac-8f00-7000-8000-000000000001",
+                      "access_epoch": "2",
+                      "lease_until": "2026-12-10T09:00:00Z",
+                      "window": {
+                        "start": "2026-12-07",
+                        "end_exclusive": "2026-12-14",
+                        "timezone": "Europe/Istanbul"
+                      },
+                      "criterion": "total",
+                      "status": "competition_disabled",
+                      "rows": [],
+                      "next_page_token": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "tracker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "metric_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "criterion",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/RankCriterion"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ]
+            }
+          },
+          {
+            "name": "anchor_date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Date"
+            }
+          },
+          {
+            "name": "page_token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Cursor"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/groups/{group_id}/feed": {
+      "get": {
+        "operationId": "getGroupFeed",
+        "tags": [
+          "groups"
+        ],
+        "summary": "Yetkili olay tipleri ve güvenli etiket",
+        "responses": {
+          "200": {
+            "description": "Yetkili olay tipleri ve güvenli etiket",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Feed"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "page_token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Cursor"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/trackers/{tracker_id}/stats": {
+      "get": {
+        "operationId": "getPersonalStats",
+        "tags": [
+          "trackers"
+        ],
+        "summary": "Kişisel metric istatistiği ve günlük seri",
+        "responses": {
+          "200": {
+            "description": "Kişisel metric istatistiği ve günlük seri",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stats"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "tracker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "metric_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "aggregation",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Aggregation"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Period"
+            }
+          },
+          {
+            "name": "anchor_date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Date"
+            }
+          },
+          {
+            "name": "end_exclusive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Date"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/goals/{goal_id}/progress": {
+      "get": {
+        "operationId": "getPersonalGoalProgress",
+        "tags": [
+          "goals"
+        ],
+        "summary": "Kişisel hedef ilerlemesi",
+        "responses": {
+          "200": {
+            "description": "Kişisel hedef ilerlemesi",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalProgress"
+                },
+                "examples": {
+                  "no_data": {
+                    "value": {
+                      "window": {
+                        "start": "2026-12-07",
+                        "end_exclusive": "2026-12-14",
+                        "timezone": "Europe/Istanbul"
+                      },
+                      "value": "0",
+                      "has_data": false,
+                      "progress_ratio": null,
+                      "status": "no_data"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "goal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Instant"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/blocks": {
+      "post": {
+        "operationId": "blockUser",
+        "tags": [
+          "blocks"
+        ],
+        "summary": "Hesaplar arası görünümü kapat",
+        "responses": {
+          "200": {
+            "description": "Hesaplar arası görünümü kapat",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockUser"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/blocks/{user_id}": {
+      "delete": {
+        "operationId": "unblockUser",
+        "tags": [
+          "blocks"
+        ],
+        "summary": "Kullanıcı engelini kaldır",
+        "responses": {
+          "200": {
+            "description": "Kullanıcı engelini kaldır",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/reports": {
+      "post": {
+        "operationId": "reportContent",
+        "tags": [
+          "reports"
+        ],
+        "summary": "İlgili olay, grup veya kullanıcı hakkında rapor aç",
+        "responses": {
+          "202": {
+            "description": "İlgili olay, grup veya kullanıcı hakkında rapor aç",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportContent"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/devices/push": {
+      "post": {
+        "operationId": "registerPush",
+        "tags": [
+          "devices"
+        ],
+        "summary": "Bu hesabın cihazına push token bağla",
+        "responses": {
+          "200": {
+            "description": "Bu hesabın cihazına push token bağla",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushRegistration"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/devices/{device_id}/push": {
+      "delete": {
+        "operationId": "unregisterPush",
+        "tags": [
+          "devices"
+        ],
+        "summary": "Cihaz push bağını kaldır",
+        "responses": {
+          "200": {
+            "description": "Cihaz push bağını kaldır",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/account/exports": {
+      "post": {
+        "operationId": "beginExport",
+        "tags": [
+          "account"
+        ],
+        "summary": "Hesap için private export işi aç",
+        "responses": {
+          "202": {
+            "description": "Hesap için private export işi aç",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportJob"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/account/exports/{export_id}": {
+      "get": {
+        "operationId": "getExport",
+        "tags": [
+          "account"
+        ],
+        "summary": "Kendi export durumunu al",
+        "responses": {
+          "200": {
+            "description": "Kendi export durumunu al",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportJob"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "export_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/account/exports/{export_id}/download": {
+      "post": {
+        "operationId": "getExportDownload",
+        "tags": [
+          "account"
+        ],
+        "summary": "Kısa süreli özel indirme adresi",
+        "responses": {
+          "200": {
+            "description": "Kısa süreli özel indirme adresi",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportDownload"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "export_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/account/reauth": {
+      "post": {
+        "operationId": "beginReauth",
+        "tags": [
+          "account"
+        ],
+        "summary": "Kritik işlem için yeni kimlik doğrulama challenge",
+        "responses": {
+          "201": {
+            "description": "Kritik işlem için yeni kimlik doğrulama challenge",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReauthChallenge"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/account/deletion": {
+      "post": {
+        "operationId": "beginAccountDeletion",
+        "tags": [
+          "account"
+        ],
+        "summary": "Kısa süreli yeniden doğrulama ile hesap silme",
+        "responses": {
+          "202": {
+            "description": "Kısa süreli yeniden doğrulama ile hesap silme",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccount"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "userBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Supabase Auth kullanıcı access token"
+      }
+    },
+    "parameters": {
+      "SyncDevice": {
+        "name": "X-Tally-Device-Id",
+        "in": "header",
+        "required": true,
+        "description": "Oturum hesabına kayıtlı cihaz kimliği.",
+        "schema": {
+          "$ref": "#/components/schemas/UUID"
+        }
+      }
+    },
+    "headers": {
+      "PrivateNoStore": {
+        "description": "Hesaba özel yanıtın cache'e alınmasını engeller.",
+        "schema": {
+          "type": "string",
+          "const": "private, no-store"
+        }
+      },
+      "RequestId": {
+        "description": "İstek korelasyon kimliği.",
+        "schema": {
+          "$ref": "#/components/schemas/UUID"
+        }
+      },
+      "RetryAfter": {
+        "description": "Saniye cinsinden bekleme süresi.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "İstek biçimi hatalı",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "error": {
+                    "code": "validation_failed",
+                    "message_key": "errors.validation_failed",
+                    "request_id": "018f85ac-8f00-7000-8000-000000000001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "E401": {
+        "description": "Oturum doğrulanamadı",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "error": {
+                    "code": "authentication_required",
+                    "message_key": "errors.authentication_required",
+                    "request_id": "018f85ac-8f00-7000-8000-000000000001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "E403": {
+        "description": "İzin yetersiz",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "error": {
+                    "code": "permission_denied",
+                    "message_key": "errors.permission_denied",
+                    "request_id": "018f85ac-8f00-7000-8000-000000000001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "Görünür nesne bulunamadı",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "error": {
+                    "code": "not_found",
+                    "message_key": "errors.not_found",
+                    "request_id": "018f85ac-8f00-7000-8000-000000000001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "Sürüm veya idempotency çakışması",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "error": {
+                    "code": "version_conflict",
+                    "message_key": "errors.version_conflict",
+                    "request_id": "018f85ac-8f00-7000-8000-000000000001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "E410": {
+        "description": "Cursor veya snapshot süresi doldu",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "error": {
+                    "code": "cursor_expired",
+                    "message_key": "errors.cursor_expired",
+                    "request_id": "018f85ac-8f00-7000-8000-000000000001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "E413": {
+        "description": "Gövde boyutu sınırı",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "error": {
+                    "code": "payload_too_large",
+                    "message_key": "errors.payload_too_large",
+                    "request_id": "018f85ac-8f00-7000-8000-000000000001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "E422": {
+        "description": "İş kuralı doğrulaması başarısız",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "error": {
+                    "code": "validation_failed",
+                    "message_key": "errors.validation_failed",
+                    "request_id": "018f85ac-8f00-7000-8000-000000000001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "E426": {
+        "description": "İstemci güncellenmeli",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "error": {
+                    "code": "update_required",
+                    "message_key": "errors.update_required",
+                    "request_id": "018f85ac-8f00-7000-8000-000000000001",
+                    "retryable": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "E429": {
+        "description": "İstek sınırı doldu",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "error": {
+                    "code": "rate_limited",
+                    "message_key": "errors.rate_limited",
+                    "request_id": "018f85ac-8f00-7000-8000-000000000001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "E503": {
+        "description": "Geçici altyapı durumu",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "examples": {
+              "error": {
+                "value": {
+                  "error": {
+                    "code": "service_unavailable",
+                    "message_key": "errors.service_unavailable",
+                    "request_id": "018f85ac-8f00-7000-8000-000000000001",
+                    "retryable": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "UUID": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "Date": {
+        "type": "string",
+        "format": "date"
+      },
+      "Instant": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "Revision": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "Decimal": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,39})(\\.[0-9]{1,9})?$"
+      },
+      "Score": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]{0,39})(\\.[0-9]{1,9})?$"
+      },
+      "MetricAmount": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,17})(\\.[0-9]{1,9})?$"
+      },
+      "SignedMetricAmount": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,9})?$"
+      },
+      "TimeZone": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "IANA adı, ayrıca sunucuda doğrulanır."
+      },
+      "Cursor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048,
+        "description": "Opak, imzalı ve kapsam bağlı."
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "admin",
+          "member"
+        ]
+      },
+      "Trust": {
+        "type": "string",
+        "enum": [
+          "T1_manual",
+          "T2_timer",
+          "T3_device",
+          "T4_verified"
+        ]
+      },
+      "Aggregation": {
+        "type": "string",
+        "enum": [
+          "sum",
+          "avg",
+          "min",
+          "max",
+          "last",
+          "count_days",
+          "ratio",
+          "count_by",
+          "mode",
+          "none"
+        ]
+      },
+      "Period": {
+        "type": "string",
+        "enum": [
+          "day",
+          "week",
+          "month",
+          "year",
+          "custom"
+        ]
+      },
+      "RankCriterion": {
+        "type": "string",
+        "enum": [
+          "total",
+          "frequency",
+          "consistency",
+          "average",
+          "improvement",
+          "personal_record",
+          "goal_completion_pct"
+        ]
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "authentication_required",
+          "permission_denied",
+          "not_member",
+          "scope_revoked",
+          "not_found",
+          "version_conflict",
+          "idempotency_mismatch",
+          "cursor_expired",
+          "snapshot_expired",
+          "payload_too_large",
+          "validation_failed",
+          "sharing_forbidden",
+          "time_out_of_range",
+          "definition_changed",
+          "dependency_pending",
+          "rate_limited",
+          "update_required",
+          "service_unavailable",
+          "invalid_invite",
+          "owner_transfer_required",
+          "reauth_required",
+          "account_deleting"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message_key",
+              "request_id",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              "message_key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/UUID"
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "details": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                  "retry_after_seconds": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "current_revision": {
+                    "$ref": "#/components/schemas/Revision"
+                  },
+                  "required_build": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Config": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "api_version",
+          "protocol_version",
+          "min_supported_build",
+          "sync_enabled",
+          "group_enabled",
+          "max_batch_size",
+          "max_pull_size",
+          "server_time"
+        ],
+        "properties": {
+          "api_version": {
+            "const": "v1"
+          },
+          "protocol_version": {
+            "const": 1
+          },
+          "min_supported_build": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sync_enabled": {
+            "type": "boolean"
+          },
+          "group_enabled": {
+            "type": "boolean"
+          },
+          "max_batch_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "max_pull_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "server_time": {
+            "$ref": "#/components/schemas/Instant"
+          }
+        }
+      },
+      "Ok": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        }
+      },
+      "Ack": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "operation_id"
+        ],
+        "properties": {
+          "status": {
+            "const": "accepted"
+          },
+          "operation_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        }
+      },
+      "Profile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "display_name",
+          "timezone",
+          "locale",
+          "week_start",
+          "unit_system"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/TimeZone"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "tr",
+              "en"
+            ]
+          },
+          "week_start": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "unit_system": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "imperial"
+            ]
+          }
+        }
+      },
+      "ProfileWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/TimeZone"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "tr",
+              "en"
+            ]
+          },
+          "week_start": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "unit_system": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "imperial"
+            ]
+          }
+        }
+      },
+      "MetricDefinition": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "key",
+          "label",
+          "type",
+          "required",
+          "sensitive",
+          "groupable",
+          "aggregation",
+          "position"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,40}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "number",
+              "counter",
+              "duration",
+              "distance",
+              "mass",
+              "energy",
+              "boolean",
+              "category",
+              "text",
+              "datetime"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "sensitive": {
+            "type": "boolean"
+          },
+          "groupable": {
+            "type": "boolean"
+          },
+          "aggregation": {
+            "$ref": "#/components/schemas/Aggregation"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "unit_display": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "dimension_key": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "precision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "minimum": {
+            "$ref": "#/components/schemas/SignedMetricAmount"
+          },
+          "maximum": {
+            "$ref": "#/components/schemas/SignedMetricAmount"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "key",
+                "label"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        }
+      },
+      "PersonalTracker": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "sensitive",
+          "metrics",
+          "archived"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "sensitive": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricDefinition"
+            },
+            "minItems": 1,
+            "maxItems": 16
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "template_version": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      },
+      "ValueNumber": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "metric_id",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "const": "number"
+          },
+          "metric_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "value": {
+            "$ref": "#/components/schemas/SignedMetricAmount"
+          }
+        }
+      },
+      "ValueCounter": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "metric_id",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "const": "counter"
+          },
+          "metric_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,17})$"
+          }
+        }
+      },
+      "ValueDuration": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "metric_id",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "const": "duration"
+          },
+          "metric_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,17})(\\.[0-9]{1,3})?$"
+          }
+        }
+      },
+      "ValueDistance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "metric_id",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "const": "distance"
+          },
+          "metric_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "value": {
+            "$ref": "#/components/schemas/MetricAmount"
+          }
+        }
+      },
+      "ValueMass": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "metric_id",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "const": "mass"
+          },
+          "metric_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "value": {
+            "$ref": "#/components/schemas/MetricAmount"
+          }
+        }
+      },
+      "ValueEnergy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "metric_id",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "const": "energy"
+          },
+          "metric_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "value": {
+            "$ref": "#/components/schemas/MetricAmount"
+          }
+        }
+      },
+      "ValueBoolean": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "metric_id",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "const": "boolean"
+          },
+          "metric_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "value": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ValueCategory": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "metric_id",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "const": "category"
+          },
+          "metric_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "ValueText": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "metric_id",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "const": "text"
+          },
+          "metric_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "ValueDatetime": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "metric_id",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "const": "datetime"
+          },
+          "metric_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Instant"
+          }
+        }
+      },
+      "MetricValue": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ValueNumber"
+          },
+          {
+            "$ref": "#/components/schemas/ValueCounter"
+          },
+          {
+            "$ref": "#/components/schemas/ValueDuration"
+          },
+          {
+            "$ref": "#/components/schemas/ValueDistance"
+          },
+          {
+            "$ref": "#/components/schemas/ValueMass"
+          },
+          {
+            "$ref": "#/components/schemas/ValueEnergy"
+          },
+          {
+            "$ref": "#/components/schemas/ValueBoolean"
+          },
+          {
+            "$ref": "#/components/schemas/ValueCategory"
+          },
+          {
+            "$ref": "#/components/schemas/ValueText"
+          },
+          {
+            "$ref": "#/components/schemas/ValueDatetime"
+          }
+        ]
+      },
+      "TimerSegment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "started_at",
+          "ended_at",
+          "elapsed_ms"
+        ],
+        "properties": {
+          "started_at": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "ended_at": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "elapsed_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400000
+          }
+        }
+      },
+      "Entry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "tracker_id",
+          "occurred_at",
+          "timezone",
+          "utc_offset_minutes",
+          "local_date",
+          "values",
+          "capture_mode"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "tracker_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "occurred_at": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/TimeZone"
+          },
+          "utc_offset_minutes": {
+            "type": "integer",
+            "minimum": -840,
+            "maximum": 840
+          },
+          "local_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "minItems": 1,
+            "maxItems": 16
+          },
+          "capture_mode": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "timer"
+            ]
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimerSegment"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "time_origin": {
+            "type": "string",
+            "enum": [
+              "selected",
+              "device",
+              "legacy_assumed"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "capture_mode": {
+                  "const": "timer"
+                }
+              },
+              "required": [
+                "capture_mode"
+              ]
+            },
+            "then": {
+              "required": [
+                "segments"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "segments"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "PersonalGoal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "tracker_id",
+          "metric_id",
+          "aggregation",
+          "comparator",
+          "target",
+          "period",
+          "start_date",
+          "recurrence",
+          "timezone",
+          "week_start"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "tracker_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "metric_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "aggregation": {
+            "$ref": "#/components/schemas/Aggregation"
+          },
+          "comparator": {
+            "type": "string",
+            "enum": [
+              "gte",
+              "lte",
+              "eq",
+              "between"
+            ]
+          },
+          "target": {
+            "$ref": "#/components/schemas/SignedMetricAmount"
+          },
+          "target_max": {
+            "$ref": "#/components/schemas/SignedMetricAmount"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "start_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "end_date_exclusive": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "recurrence": {
+            "type": "string",
+            "enum": [
+              "none",
+              "repeat"
+            ]
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/TimeZone"
+          },
+          "week_start": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "comparator": {
+                  "const": "between"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "target_max"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "target_max"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "period": {
+                  "const": "custom"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "end_date_exclusive"
+              ],
+              "properties": {
+                "recurrence": {
+                  "const": "none"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "GroupGoalWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "tracker_id",
+          "metric_id",
+          "aggregation",
+          "comparator",
+          "target",
+          "period",
+          "start_date",
+          "recurrence"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "tracker_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "metric_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "aggregation": {
+            "type": "string",
+            "enum": [
+              "sum",
+              "count_days"
+            ]
+          },
+          "comparator": {
+            "type": "string",
+            "enum": [
+              "gte",
+              "lte",
+              "eq",
+              "between"
+            ]
+          },
+          "target": {
+            "$ref": "#/components/schemas/SignedMetricAmount"
+          },
+          "target_max": {
+            "$ref": "#/components/schemas/SignedMetricAmount"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "start_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "end_date_exclusive": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "recurrence": {
+            "type": "string",
+            "enum": [
+              "none",
+              "repeat"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "comparator": {
+                  "const": "between"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "target_max"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "target_max"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "period": {
+                  "const": "custom"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "end_date_exclusive"
+              ],
+              "properties": {
+                "recurrence": {
+                  "const": "none"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Share": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "entry_id",
+          "target_tracker_id",
+          "access_epoch",
+          "metric_bindings"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "entry_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "target_tracker_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "access_epoch": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "metric_bindings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_metric_id",
+                "target_metric_id"
+              ],
+              "properties": {
+                "source_metric_id": {
+                  "$ref": "#/components/schemas/UUID"
+                },
+                "target_metric_id": {
+                  "$ref": "#/components/schemas/UUID"
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 16
+          }
+        }
+      },
+      "EntityType": {
+        "type": "string",
+        "enum": [
+          "tracker",
+          "entry",
+          "goal",
+          "share"
+        ]
+      },
+      "TrackerUpsert": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mutation_id",
+          "base_revision",
+          "depends_on",
+          "entity_type",
+          "operation",
+          "record"
+        ],
+        "properties": {
+          "mutation_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "base_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UUID"
+            },
+            "minItems": 0,
+            "maxItems": 16
+          },
+          "entity_type": {
+            "const": "tracker"
+          },
+          "operation": {
+            "const": "upsert"
+          },
+          "record": {
+            "$ref": "#/components/schemas/PersonalTracker"
+          }
+        }
+      },
+      "EntryUpsert": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mutation_id",
+          "base_revision",
+          "depends_on",
+          "entity_type",
+          "operation",
+          "record"
+        ],
+        "properties": {
+          "mutation_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "base_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UUID"
+            },
+            "minItems": 0,
+            "maxItems": 16
+          },
+          "entity_type": {
+            "const": "entry"
+          },
+          "operation": {
+            "const": "upsert"
+          },
+          "record": {
+            "$ref": "#/components/schemas/Entry"
+          }
+        }
+      },
+      "GoalUpsert": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mutation_id",
+          "base_revision",
+          "depends_on",
+          "entity_type",
+          "operation",
+          "record"
+        ],
+        "properties": {
+          "mutation_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "base_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UUID"
+            },
+            "minItems": 0,
+            "maxItems": 16
+          },
+          "entity_type": {
+            "const": "goal"
+          },
+          "operation": {
+            "const": "upsert"
+          },
+          "record": {
+            "$ref": "#/components/schemas/PersonalGoal"
+          }
+        }
+      },
+      "ShareUpsert": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mutation_id",
+          "base_revision",
+          "depends_on",
+          "entity_type",
+          "operation",
+          "record"
+        ],
+        "properties": {
+          "mutation_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "base_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UUID"
+            },
+            "minItems": 0,
+            "maxItems": 16
+          },
+          "entity_type": {
+            "const": "share"
+          },
+          "operation": {
+            "const": "upsert"
+          },
+          "record": {
+            "$ref": "#/components/schemas/Share"
+          }
+        }
+      },
+      "EntityDeleteMutation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mutation_id",
+          "base_revision",
+          "depends_on",
+          "entity_type",
+          "operation",
+          "record"
+        ],
+        "properties": {
+          "mutation_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "base_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UUID"
+            },
+            "minItems": 0,
+            "maxItems": 16
+          },
+          "entity_type": {
+            "$ref": "#/components/schemas/EntityType"
+          },
+          "operation": {
+            "const": "delete"
+          },
+          "record": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/UUID"
+              }
+            }
+          }
+        }
+      },
+      "Mutation": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TrackerUpsert"
+          },
+          {
+            "$ref": "#/components/schemas/EntryUpsert"
+          },
+          {
+            "$ref": "#/components/schemas/GoalUpsert"
+          },
+          {
+            "$ref": "#/components/schemas/ShareUpsert"
+          },
+          {
+            "$ref": "#/components/schemas/EntityDeleteMutation"
+          }
+        ]
+      },
+      "SyncPush": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "device_id",
+          "mutations"
+        ],
+        "properties": {
+          "device_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "mutations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Mutation"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        }
+      },
+      "MutationApplied": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "mutation_id",
+          "entity_id",
+          "revision"
+        ],
+        "properties": {
+          "status": {
+            "const": "applied"
+          },
+          "mutation_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "entity_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "MutationConflict": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "mutation_id",
+          "entity_id",
+          "current_revision",
+          "code"
+        ],
+        "properties": {
+          "status": {
+            "const": "conflict"
+          },
+          "mutation_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "entity_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "current_revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "code": {
+            "const": "version_conflict"
+          }
+        }
+      },
+      "MutationRejected": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "mutation_id",
+          "entity_id",
+          "code"
+        ],
+        "properties": {
+          "status": {
+            "const": "rejected"
+          },
+          "mutation_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "entity_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          }
+        }
+      },
+      "MutationDeferred": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "mutation_id",
+          "entity_id",
+          "code"
+        ],
+        "properties": {
+          "status": {
+            "const": "deferred"
+          },
+          "mutation_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "entity_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "code": {
+            "const": "dependency_pending"
+          }
+        }
+      },
+      "SyncPushResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "results",
+          "server_time"
+        ],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MutationApplied"
+                },
+                {
+                  "$ref": "#/components/schemas/MutationConflict"
+                },
+                {
+                  "$ref": "#/components/schemas/MutationRejected"
+                },
+                {
+                  "$ref": "#/components/schemas/MutationDeferred"
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "server_time": {
+            "$ref": "#/components/schemas/Instant"
+          }
+        }
+      },
+      "TrackerProjection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entity_type",
+          "revision",
+          "record"
+        ],
+        "properties": {
+          "entity_type": {
+            "const": "tracker"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "record": {
+            "$ref": "#/components/schemas/PersonalTracker"
+          }
+        }
+      },
+      "EntryProjection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entity_type",
+          "revision",
+          "record",
+          "source",
+          "trust",
+          "edited"
+        ],
+        "properties": {
+          "entity_type": {
+            "const": "entry"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "record": {
+            "$ref": "#/components/schemas/Entry"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "timer"
+            ]
+          },
+          "trust": {
+            "$ref": "#/components/schemas/Trust"
+          },
+          "edited": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GoalProjection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entity_type",
+          "revision",
+          "record"
+        ],
+        "properties": {
+          "entity_type": {
+            "const": "goal"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "record": {
+            "$ref": "#/components/schemas/PersonalGoal"
+          }
+        }
+      },
+      "ShareProjection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entity_type",
+          "revision",
+          "record"
+        ],
+        "properties": {
+          "entity_type": {
+            "const": "share"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "record": {
+            "$ref": "#/components/schemas/Share"
+          }
+        }
+      },
+      "PersonalProjection": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TrackerProjection"
+          },
+          {
+            "$ref": "#/components/schemas/EntryProjection"
+          },
+          {
+            "$ref": "#/components/schemas/GoalProjection"
+          },
+          {
+            "$ref": "#/components/schemas/ShareProjection"
+          }
+        ]
+      },
+      "SyncChange": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "seq",
+              "value"
+            ],
+            "properties": {
+              "kind": {
+                "const": "upsert"
+              },
+              "seq": {
+                "$ref": "#/components/schemas/Revision"
+              },
+              "value": {
+                "$ref": "#/components/schemas/PersonalProjection"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "seq",
+              "entity_type",
+              "entity_id",
+              "revision"
+            ],
+            "properties": {
+              "kind": {
+                "const": "delete"
+              },
+              "seq": {
+                "$ref": "#/components/schemas/Revision"
+              },
+              "entity_type": {
+                "$ref": "#/components/schemas/EntityType"
+              },
+              "entity_id": {
+                "$ref": "#/components/schemas/UUID"
+              },
+              "revision": {
+                "$ref": "#/components/schemas/Revision"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "seq",
+              "group_id",
+              "epoch",
+              "revoked"
+            ],
+            "properties": {
+              "kind": {
+                "const": "scope_change"
+              },
+              "seq": {
+                "$ref": "#/components/schemas/Revision"
+              },
+              "group_id": {
+                "$ref": "#/components/schemas/UUID"
+              },
+              "epoch": {
+                "$ref": "#/components/schemas/Revision"
+              },
+              "revoked": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "SyncPullResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "changes",
+          "next_cursor",
+          "has_more"
+        ],
+        "properties": {
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncChange"
+            },
+            "minItems": 0,
+            "maxItems": 200
+          },
+          "next_cursor": {
+            "$ref": "#/components/schemas/Cursor"
+          },
+          "has_more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SnapshotStart": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "snapshot_id",
+          "expires_at"
+        ],
+        "properties": {
+          "snapshot_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/Instant"
+          }
+        }
+      },
+      "SnapshotPage": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "items",
+              "has_more",
+              "next_page_token"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PersonalProjection"
+                },
+                "minItems": 0,
+                "maxItems": 200
+              },
+              "has_more": {
+                "const": true
+              },
+              "next_page_token": {
+                "$ref": "#/components/schemas/Cursor"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "items",
+              "has_more",
+              "tail_cursor"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PersonalProjection"
+                },
+                "minItems": 0,
+                "maxItems": 200
+              },
+              "has_more": {
+                "const": false
+              },
+              "tail_cursor": {
+                "$ref": "#/components/schemas/Cursor"
+              }
+            }
+          }
+        ]
+      },
+      "GroupCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "timezone",
+          "week_start"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/TimeZone"
+          },
+          "week_start": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          }
+        }
+      },
+      "GroupPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/TimeZone"
+          },
+          "week_start": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          }
+        }
+      },
+      "Group": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "timezone",
+          "week_start",
+          "role",
+          "access_epoch",
+          "lease_until"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/TimeZone"
+          },
+          "week_start": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "access_epoch": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "lease_until": {
+            "$ref": "#/components/schemas/Instant"
+          }
+        }
+      },
+      "GroupList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "next_page_token"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            },
+            "minItems": 0,
+            "maxItems": 200
+          },
+          "next_page_token": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Cursor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GroupTrackerCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "competition_enabled",
+          "min_trust_for_ranking",
+          "consistency_days_per_week",
+          "metrics"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "competition_enabled": {
+            "type": "boolean"
+          },
+          "min_trust_for_ranking": {
+            "$ref": "#/components/schemas/Trust"
+          },
+          "consistency_days_per_week": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricDefinition"
+            },
+            "minItems": 1,
+            "maxItems": 16
+          }
+        }
+      },
+      "GroupTrackerPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "competition_enabled": {
+            "type": "boolean"
+          },
+          "min_trust_for_ranking": {
+            "$ref": "#/components/schemas/Trust"
+          },
+          "consistency_days_per_week": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GroupTracker": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "group_id",
+          "definition",
+          "archived"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "group_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/GroupTrackerCreate"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GroupTrackerList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "next_page_token"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupTracker"
+            },
+            "minItems": 0,
+            "maxItems": 200
+          },
+          "next_page_token": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Cursor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "InviteCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ttl_seconds",
+          "max_uses"
+        ],
+        "properties": {
+          "ttl_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 604800
+          },
+          "max_uses": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      },
+      "Invite": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "invite_id",
+          "url",
+          "expires_at"
+        ],
+        "properties": {
+          "invite_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/Instant"
+          }
+        }
+      },
+      "JoinGroup": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 512
+          }
+        }
+      },
+      "LeaveGroup": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "contributions": {
+            "type": "string",
+            "enum": [
+              "remove",
+              "keep"
+            ],
+            "default": "remove"
+          }
+        }
+      },
+      "RoleChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "member"
+            ]
+          }
+        }
+      },
+      "TransferOwner": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "new_owner_id"
+        ],
+        "properties": {
+          "new_owner_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        }
+      },
+      "Participation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "active",
+          "share_policy",
+          "leaderboard_opt_in",
+          "access_epoch"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "share_policy": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "all"
+            ]
+          },
+          "leaderboard_opt_in": {
+            "type": "boolean"
+          },
+          "access_epoch": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "GroupGoalReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "revision"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        }
+      },
+      "Window": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start",
+          "end_exclusive",
+          "timezone"
+        ],
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "end_exclusive": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/TimeZone"
+          }
+        }
+      },
+      "StatisticValue": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Score"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "instant"
+            ],
+            "properties": {
+              "instant": {
+                "$ref": "#/components/schemas/Instant"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "category"
+            ],
+            "properties": {
+              "category": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "counts"
+            ],
+            "properties": {
+              "counts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "category",
+                    "count"
+                  ],
+                  "properties": {
+                    "category": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "minItems": 0,
+                "maxItems": 100
+              }
+            }
+          }
+        ]
+      },
+      "Stats": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "window",
+          "aggregation",
+          "buckets",
+          "value",
+          "has_data",
+          "current_streak",
+          "longest_streak",
+          "change_ratio",
+          "personal_record"
+        ],
+        "properties": {
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "aggregation": {
+            "$ref": "#/components/schemas/Aggregation"
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "day",
+                "value",
+                "has_data"
+              ],
+              "properties": {
+                "day": {
+                  "$ref": "#/components/schemas/Date"
+                },
+                "value": {
+                  "$ref": "#/components/schemas/StatisticValue"
+                },
+                "has_data": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 366
+          },
+          "value": {
+            "$ref": "#/components/schemas/StatisticValue"
+          },
+          "has_data": {
+            "type": "boolean"
+          },
+          "current_streak": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "longest_streak": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "change_ratio": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "personal_record": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Decimal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "GoalProgress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "window",
+          "value",
+          "has_data",
+          "progress_ratio",
+          "status"
+        ],
+        "properties": {
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_data": {
+            "type": "boolean"
+          },
+          "progress_ratio": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Decimal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "no_data",
+              "in_progress",
+              "on_track",
+              "at_risk",
+              "completed",
+              "failed"
+            ]
+          }
+        }
+      },
+      "GroupGoalProgress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group_id",
+          "access_epoch",
+          "lease_until",
+          "window",
+          "value",
+          "has_data",
+          "progress_ratio",
+          "status",
+          "visibility"
+        ],
+        "properties": {
+          "group_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "access_epoch": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "lease_until": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Score"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "has_data": {
+            "type": "boolean"
+          },
+          "progress_ratio": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Decimal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "no_data",
+              "in_progress",
+              "on_track",
+              "at_risk",
+              "completed",
+              "failed"
+            ]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "available",
+              "suppressed"
+            ]
+          }
+        }
+      },
+      "GroupSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group_id",
+          "access_epoch",
+          "lease_until",
+          "window",
+          "metrics"
+        ],
+        "properties": {
+          "group_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "access_epoch": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "lease_until": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tracker_id",
+                "metric_id",
+                "value",
+                "status"
+              ],
+              "properties": {
+                "tracker_id": {
+                  "$ref": "#/components/schemas/UUID"
+                },
+                "metric_id": {
+                  "$ref": "#/components/schemas/UUID"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Decimal"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "available",
+                    "suppressed",
+                    "no_data"
+                  ]
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 200
+          }
+        }
+      },
+      "RankRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "actor_id",
+          "display_name",
+          "value",
+          "rank",
+          "trust_mix",
+          "edited"
+        ],
+        "properties": {
+          "actor_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "value": {
+            "$ref": "#/components/schemas/Score"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "trust_mix": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Trust"
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "edited": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Leaderboard": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group_id",
+          "access_epoch",
+          "lease_until",
+          "window",
+          "criterion",
+          "status",
+          "rows",
+          "next_page_token"
+        ],
+        "properties": {
+          "group_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "access_epoch": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "lease_until": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "window": {
+            "$ref": "#/components/schemas/Window"
+          },
+          "criterion": {
+            "$ref": "#/components/schemas/RankCriterion"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "competition_disabled",
+              "criterion_unavailable",
+              "insufficient_data"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankRow"
+            },
+            "minItems": 0,
+            "maxItems": 200
+          },
+          "next_page_token": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Cursor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Feed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group_id",
+          "access_epoch",
+          "lease_until",
+          "events",
+          "next_page_token"
+        ],
+        "properties": {
+          "group_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "access_epoch": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "lease_until": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "type",
+                "actor_label",
+                "day"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/UUID"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "entry_shared",
+                    "goal_completed",
+                    "streak_milestone",
+                    "member_joined"
+                  ]
+                },
+                "actor_label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "day": {
+                  "$ref": "#/components/schemas/Date"
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "next_page_token": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Cursor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "BlockUser": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "user_id"
+        ],
+        "properties": {
+          "user_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        }
+      },
+      "ReportContent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_type",
+          "target_id",
+          "reason"
+        ],
+        "properties": {
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "user",
+              "group",
+              "feed_event"
+            ]
+          },
+          "target_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "harassment",
+              "spam",
+              "inappropriate",
+              "other"
+            ]
+          }
+        }
+      },
+      "PushRegistration": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "device_id",
+          "platform",
+          "push_token"
+        ],
+        "properties": {
+          "device_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ios",
+              "android"
+            ]
+          },
+          "push_token": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 1024
+          }
+        }
+      },
+      "ExportJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "created_at",
+          "expires_at"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "building",
+              "ready",
+              "failed",
+              "expired"
+            ]
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "expires_at": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ExportDownload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "download_url",
+          "expires_at"
+        ],
+        "properties": {
+          "download_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/Instant"
+          }
+        }
+      },
+      "ReauthChallenge": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "challenge_id",
+          "expires_at",
+          "allowed_methods"
+        ],
+        "properties": {
+          "challenge_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "expires_at": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "allowed_methods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "email_otp",
+                "apple",
+                "google"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3
+          }
+        }
+      },
+      "DeleteAccount": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "confirmation",
+          "challenge_id",
+          "proof"
+        ],
+        "properties": {
+          "confirmation": {
+            "const": "delete_account"
+          },
+          "challenge_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "proof": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 4096,
+            "description": "Hesap ve challenge bağlamında doğrulanan kısa süreli kanıt. Loglanmaz."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "computable_sequence": {
+    "description": "Spec 04-computables-and-privacy: day1 [0, 3], day2 empty, day3 [9] -> sum 12, observed 3, heatmap[1] null; edit 9->6 -> sum 9",
+    "day_entries": [
+      {"day": "2026-12-01T09:00:00Z", "hundredths": 0, "amount": "0"},
+      {"day": "2026-12-01T14:00:00Z", "hundredths": 300, "amount": "3"},
+      {"day": "2026-12-03T11:00:00Z", "hundredths": 900, "amount": "9"}
+    ],
+    "expected_sum_before": "12",
+    "expected_sum_after_edit": "9",
+    "expected_last": "9",
+    "expected_heatmap_empty_is_null": true
+  },
+  "goal_oracle": {
+    "lte_no_data_status": "noData",
+    "lte_zero_observed_status": "inProgress",
+    "between_inclusive_upper_status": "inProgress",
+    "eq_exact_status": "completed",
+    "eq_over_status": "failed"
+  },
+  "timer_dst_split": {
+    "istanbul_cross_midnight_ms": 1200000,
+    "expected_day1_ms": 600000,
+    "expected_day2_ms": 600000,
+    "ny_fall_back_elapsed_ms": 3600000
+  }
+}

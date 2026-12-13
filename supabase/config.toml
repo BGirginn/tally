@@ -1,0 +1,26 @@
+project_id = "tally-local"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["tally_api"]
+extra_search_path = ["extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+additional_redirect_urls = ["dev.tallyapp.tally://auth/dev/callback"]
+
+[auth.email.template.magic_link]
+subject = "Tally giriş kodu / Tally sign-in code"
+content_path = "./supabase/templates/magic_link.html"

@@ -1,0 +1,20 @@
+-- Disposable registration only. The cron worker cannot see uncommitted jobs.
+BEGIN;
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+DO $$
+DECLARE
+  operation text := 'SET LOCAL ROLE tally_data_owner; SELECT app_private.prune_expired_sync_state();';
+  first_id bigint;
+  next_id bigint;
+BEGIN
+  first_id := cron.schedule('tally-retention-local', '15 3 * * *', operation);
+  next_id := cron.schedule('tally-retention-local', '15 3 * * *', operation);
+  IF first_id IS DISTINCT FROM next_id OR NOT EXISTS (
+    SELECT 1 FROM cron.job WHERE jobid = first_id AND command = operation AND active
+  ) THEN
+    RAISE EXCEPTION 'Retention job registration mismatch';
+  END IF;
+  EXECUTE operation;
+END;
+$$;
+ROLLBACK;
